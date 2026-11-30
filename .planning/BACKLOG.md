@@ -125,4 +125,13 @@
 
 Гейт и mm-resume берут самый свежий из `HANDOFF*.json` и `.continue-here*.md` (glob, а не фиксированные имена), `HANDOFF_EXCLUDES` — тоже по шаблону. Скиллы и шаблон контракта — сменить формулировку с `HANDOFF.json` на «HANDOFF-файл сессии».
 
+> ### ⊕ 2026-11-30 — гейт и mm-resume починены, пункт открыт по остатку
+>
+> - `scripts/clear-gate.py`: один кортеж `HANDOFF_PATTERNS` — из него и кандидаты свежести, и `HANDOFF_EXCLUDES`. Покрывает `HANDOFF*.json`, `.planning/.continue-here*.md`, `phases/*/.continue-here*.md` и прежний `.planning/continue-here.md`. Раздел «Не проверено» снят: `.planning/.continue-here.md` (с точкой) теперь в шаблонах, вариант без точки оставлен как был.
+> - Проверено фикстурами (временные git-репо): пауза вне фазы по сессии, пауза с ролью, коммит одного HANDOFF-файла — до правки все три `blocker «не создавался»`, после — `ok`; контроль «старый `HANDOFF.json`, работа после» — `blocker «устарел»` до и после.
+> - `skills/mm-resume/SKILL.md`: читает самый свежий `HANDOFF*.json` и называет, сколько ещё лежит и чьи. Заодно поле: сводка брала `what_next`, которого в JSON pause-work нет — теперь `next_action`.
+> - Ограничение: при нескольких сессиях на одном `.planning/` гейт берёт самый свежий handoff любой сессии, а не своей — id текущей сессии скрипт не знает.
+>
+> **Осталось:** `skills/mm-handoff/SKILL.md:94,179` — читает только `HANDOFF.json` и поле `what_next` (функционально, та же поломка). Формулировки: `mm-save-session` (description, :146, :150, :152), `mm-focus:41`, `templates/claude-md/mm-gsd-contract.md:7-8` — и та же фраза контракта в глобальном `~/.claude/CLAUDE.md`.
+
 ---
