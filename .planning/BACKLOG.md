@@ -132,6 +132,8 @@
 > - `skills/mm-resume/SKILL.md`: читает самый свежий `HANDOFF*.json` и называет, сколько ещё лежит и чьи. Заодно поле: сводка брала `what_next`, которого в JSON pause-work нет — теперь `next_action`.
 > - Ограничение: при нескольких сессиях на одном `.planning/` гейт берёт самый свежий handoff любой сессии, а не своей — id текущей сессии скрипт не знает.
 >
-> **Осталось:** `skills/mm-handoff/SKILL.md:94,179` — читает только `HANDOFF.json` и поле `what_next` (функционально, та же поломка). Формулировки: `mm-save-session` (description, :146, :150, :152), `mm-focus:41`, `templates/claude-md/mm-gsd-contract.md:7-8` — и та же фраза контракта в глобальном `~/.claude/CLAUDE.md`.
+> **Осталось:** формулировки — `mm-save-session` (description, :146, :150, :152), `mm-focus:41`, `templates/claude-md/mm-gsd-contract.md:7-8` — и та же фраза контракта в глобальном `~/.claude/CLAUDE.md`.
+>
+> `skills/mm-handoff/SKILL.md:94,179` починен тем же днём: читает самый свежий `HANDOFF*.json`, поле `next_action` вместо несуществующего `what_next` (поля сверены с шаблоном JSON в `pause-work.md`).
 
 ---
