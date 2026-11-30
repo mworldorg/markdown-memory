@@ -91,7 +91,7 @@ git branch --show-current
 - Из `ROADMAP.md` — позиция (фаза X из Y)
 - Из `phases/<NN-current>/CONTEXT.md` — топ-3 решения текущей фазы
 - Из последних 3 `phases/<NN>/SUMMARY.md` (по mtime) — что было завершено
-- Из `HANDOFF.json` (v1/core) — last position от `/gsd-pause-work` (или соответствующей gsd-core команды)
+- Из `.planning/HANDOFF*.json` (v1/core) — last position от `/gsd-pause-work` (или соответствующей gsd-core команды). С GSD 1.24 имя зависит от сессии: `HANDOFF.<session_id>.json`, с `--role` — `HANDOFF.latest.<role_id>.json`, без id сессии — `HANDOFF.json` (так же писали версии до 1.24). Бери самый свежий по mtime; если файлов несколько — одной строкой отметь, сколько ещё и чьи (`session_id` / `role` из JSON)
 
 Это станет новым блоком в handoff.md (см. ниже формат).
 
@@ -176,7 +176,7 @@ sessions_summarized: <N>
 - **Решения текущей фазы** (из CONTEXT.md):
   - <решение 1>
   - <решение 2>
-- **HANDOFF.json** (если есть и свежее): <position + what_next в одной строке>
+- **HANDOFF** (`<имя файла>`, если есть и свежее): <position (`phase`, `plan`, `task`/`total_tasks`) + `next_action` в одной строке>
 
 ## Что сделано за период
 
