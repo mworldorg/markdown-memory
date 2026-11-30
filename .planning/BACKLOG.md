@@ -97,7 +97,7 @@
 
 ---
 
-## 2. 🟡 P2 (mm не видит handoff после GSD 1.24) — `/gsd-pause-work` пишет HANDOFF по сессии, а гейт и mm-resume ищут только `HANDOFF.json`
+## ✅ 2. 🟡 P2 (mm не видит handoff после GSD 1.24) — `/gsd-pause-work` пишет HANDOFF по сессии, а гейт и mm-resume ищут только `HANDOFF.json`
 
 Заведён 2026-11-30 при `/gsd-update` 1.23.0 → 1.24.0 (проект «New folder (4)», не GSD — на живом GSD-проекте ещё не срабатывало).
 
@@ -135,5 +135,11 @@
 > **Осталось:** формулировки — `mm-save-session` (description, :146, :150, :152), `mm-focus:41`, `templates/claude-md/mm-gsd-contract.md:7-8` — и та же фраза контракта в глобальном `~/.claude/CLAUDE.md`.
 >
 > `skills/mm-handoff/SKILL.md:94,179` починен тем же днём: читает самый свежий `HANDOFF*.json`, поле `next_action` вместо несуществующего `what_next` (поля сверены с шаблоном JSON в `pause-work.md`).
+>
+> ### ✅ ЗАКРЫТ 2026-11-30
+>
+> Формулировки поправлены (`4056edf`): `mm-save-session`, `mm-focus`, `templates/claude-md/mm-gsd-contract.md`. Блок контракта раскатан в `~/.claude/CLAUDE.md` одной `deploy_claude_md_sections` из `register-skills.py` (без junction'ов и реестра): `mm-gsd-contract` — update, `gate-before-clear` и `backlog-findings` — up to date, ручных правок в блоке не было.
+>
+> `HANDOFF.json` в репо остался только как legacy-имя в перечнях и в исторической записи `mm-clear-gate/SKILL.md:56` (событие 2026-08-08, тогда имя было единственным).
 
 ---
