@@ -96,3 +96,33 @@
 > Две проверки считают один и тот же допуск по-разному: vault-файлы — в секундах (`lag > 300`), GSD-handoff — в целых минутах с округлением вниз (`lag_min = int(...) // 60`, затем `lag_min < 5`). Расходятся ровно в точке 300.000 с. На практике не наблюдалось; помечено как непроверенное на реальных данных.
 
 ---
+
+## 2. 🟡 P2 (mm не видит handoff после GSD 1.24) — `/gsd-pause-work` пишет HANDOFF по сессии, а гейт и mm-resume ищут только `HANDOFF.json`
+
+Заведён 2026-11-30 при `/gsd-update` 1.23.0 → 1.24.0 (проект «New folder (4)», не GSD — на живом GSD-проекте ещё не срабатывало).
+
+### Что изменилось в GSD
+
+`~/.claude/gsd-core/workflows/pause-work.md:68` (1.24.0): handoff-файл — `HANDOFF.latest.<role_id>.json` с `--role`, `HANDOFF.<session_id>.json` для сессии без роли, и `HANDOFF.json` **только когда у сессии нет id**. Continue-файл — `.continue-here.latest.<role_id>.md` с ролью, `.continue-here.md` без неё. Старый `HANDOFF.json` GSD читает как legacy, но больше в него не пишет.
+
+### Где mm завязан на старое имя
+
+- `scripts/clear-gate.py:397` — кандидаты свежести: `.planning/HANDOFF.json`, `.planning/continue-here.md`, `phases/*/.continue-here.md`. Новых имён нет.
+- `scripts/clear-gate.py:376` — `HANDOFF_EXCLUDES` исключает из «рабочих коммитов» только `HANDOFF.json`; коммит `HANDOFF.<session_id>.json` гейт посчитает работой.
+- `skills/mm-resume/SKILL.md`, `skills/mm-save-session/SKILL.md`, `skills/mm-handoff/SKILL.md`, `templates/claude-md/mm-gsd-contract.md` — читают/упоминают `.planning/HANDOFF.json`.
+
+### Ожидаемый эффект (выведено из кода, не наблюдалось)
+
+- Пауза в фазе: `.continue-here.md` в каталоге фазы гейт найдёт, но свежий JSON — нет; коммит нового JSON сдвинет «работу» вперёд → ложный «GSD-handoff устарел».
+- Пауза вне фазы или с ролью: ни одного кандидата → ложный «GSD-handoff не создавался».
+- `/mm resume` берёт протухший `HANDOFF.json` (или не находит никакого) вместо снимка текущей сессии.
+
+### Не проверено
+
+`.planning/continue-here.md` у гейта — без точки, а `pause-work.md:42-43` пишет `.planning/.continue-here.md`. Было ли так и в 1.23, не смотрел; если да — это отдельный, более старый промах той же проверки.
+
+### Что чинить
+
+Гейт и mm-resume берут самый свежий из `HANDOFF*.json` и `.continue-here*.md` (glob, а не фиксированные имена), `HANDOFF_EXCLUDES` — тоже по шаблону. Скиллы и шаблон контракта — сменить формулировку с `HANDOFF.json` на «HANDOFF-файл сессии».
+
+---
