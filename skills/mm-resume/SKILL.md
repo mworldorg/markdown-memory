@@ -1,7 +1,7 @@
 ---
 name: mm-resume
 version: 0.4.0
-description: Восстановить контекст в начале сессии или после /clear. Читает passport.md + dashboard + последнюю сессию + git status + (если есть GSD) полный контекст планирования (.planning/ для v1 или .gsd/ для v2 — STATE, ROADMAP, текущий phase CONTEXT/PLAN, HANDOFF.json). Выдаёт компактную сводку «где мы». Use when user says "ну что у нас", "напомни где мы остановились", "вернулся", "возобновляю", "/mm resume", "/mm start", "/mm context", "что у нас по проекту", "где мы" в начале новой сессии Claude Code или после /clear.
+description: Восстановить контекст в начале сессии или после /clear. Читает passport.md + dashboard + последнюю сессию + git status + (если есть GSD) полный контекст планирования (.planning/ для v1 или .gsd/ для v2 — STATE, ROADMAP, текущий phase CONTEXT/PLAN, HANDOFF*.json). Выдаёт компактную сводку «где мы». Use when user says "ну что у нас", "напомни где мы остановились", "вернулся", "возобновляю", "/mm resume", "/mm start", "/mm context", "что у нас по проекту", "где мы" в начале новой сессии Claude Code или после /clear.
 ---
 
 # mm-resume — Context Restore for Claude Code
@@ -77,7 +77,7 @@ git stash list 2>/dev/null      # есть ли stash'ы
 **Если GSD v1 или GSD Core (`.planning/`)** — прочитай в этом порядке (приоритет ↓):
 
 1. **`.planning/STATE.md`** — главное. Из него: текущий milestone, position (phase/step), последние решения, blockers.
-2. **`.planning/HANDOFF.json`** (если существует) — самый свежий snapshot от `/gsd-pause-work`. Если его mtime > чем у последней mm-сессии — приоритет HANDOFF.
+2. **`.planning/HANDOFF*.json`** (если есть) — snapshot от `/gsd-pause-work`. С GSD 1.24 имя зависит от сессии: `HANDOFF.<session_id>.json`, с `--role` — `HANDOFF.latest.<role_id>.json`, без id сессии — `HANDOFF.json` (так же писали версии до 1.24). Возьми самый свежий по mtime; если файлов несколько — скажи в сводке, сколько ещё handoff'ов лежит и чьи (`session_id` / `role` из JSON). Если mtime выбранного > чем у последней mm-сессии — приоритет HANDOFF.
 3. **`.planning/ROADMAP.md`** — список фаз с `[x]/[~]/[ ]`. Покажи позицию: фаза X из Y, прогресс milestone'а.
 4. **`.planning/phases/<NN-current>/CONTEXT.md`** (если есть текущая фаза) — preferences и решения этой фазы. Это критично — покажет что мы решали в текущей фазе.
 5. **`.planning/phases/<NN-current>/PLAN.md`** — что планировали. Извлеки список задач, посчитай completed/pending.
@@ -126,8 +126,8 @@ git stash list 2>/dev/null      # есть ли stash'ы
 🎯 GSD <v1|v2|core>: M<N> «<milestone_title>», фаза <X>/<Y> — «<phase_title>»
    Статус: <X задач completed, Y pending, Z blocked>
    Текущая фаза: <статус из STATE.md>
-   <Если есть HANDOFF.json свежее последней сессии:>
-   📌 HANDOFF (от /gsd-pause-work, <date>): <первый параграф what_next>
+   <Если есть HANDOFF*.json свежее последней сессии:>
+   📌 HANDOFF (от /gsd-pause-work, <date>): <next_action из JSON>
    Решения текущей фазы (из CONTEXT.md): <топ-2 пункта>
    Следующее: <next phase title или "execute current" или "verify">
 

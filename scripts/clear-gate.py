@@ -293,8 +293,8 @@ def check_vault_artifacts(proj, vault):
     Отдельная проверка, а не ветка check_vault: тот отвечает на «доехало ли
     записанное» (git), этот — на «записано ли вообще». Vault бывает чист,
     запушен и при этом описывает позавчерашнее состояние: handoff.md пишет
-    `/mm save`, а `/gsd-pause-work` обновляет
-    `.planning/HANDOFF.json` в репозитории ПРОЕКТА и до vault не дотягивается.
+    `/mm save`, а `/gsd-pause-work` пишет HANDOFF-файл в `.planning/`
+    репозитория ПРОЕКТА и до vault не дотягивается.
     Так 2026-08-08 на RasilshikParser check_handoff и check_vault дали зелёный
     одновременно, а vault-файлы отставали на 65 часов — и новый чат claude.ai
     прочитал состояние трёхдневной давности.
@@ -368,16 +368,24 @@ def vault_artifacts_fix(stale):
     out = []
     if "handoff.md" in stale:
         out.append("handoff.md — /mm save (перезаписывает его через /mm-handoff)")
-    out.append("/gsd-pause-work здесь не годится: он обновляет .planning/HANDOFF.json "
-               "в репозитории проекта и vault не трогает")
+    out.append("/gsd-pause-work здесь не годится: он пишет HANDOFF-файл в .planning/ "
+               "репозитория проекта и vault не трогает")
     return ". ".join(out)
 
 
-HANDOFF_EXCLUDES = [
-    ":(exclude).planning/HANDOFF.json",
-    ":(exclude).planning/phases/*/.continue-here.md",
-    ":(exclude).planning/continue-here.md",
-]
+# Файлы, которые пишет /gsd-pause-work. С GSD 1.24 имя зависит от сессии
+# (pause-work.md, шаг identify): HANDOFF.<session_id>.json, с --role —
+# HANDOFF.latest.<role_id>.json и .continue-here.latest.<role_id>.md, без id
+# сессии — прежние HANDOFF.json и .continue-here.md. Один список и для поиска
+# handoff, и для исключения из «рабочих» коммитов: два отдельных списка с
+# фиксированными именами разошлись с GSD порознь (mm BACKLOG #2).
+HANDOFF_PATTERNS = (
+    ".planning/HANDOFF*.json",
+    ".planning/.continue-here*.md",
+    ".planning/continue-here.md",
+    ".planning/phases/*/.continue-here*.md",
+)
+HANDOFF_EXCLUDES = [":(exclude)" + p for p in HANDOFF_PATTERNS]
 
 
 def check_handoff(proj):
@@ -394,9 +402,7 @@ def check_handoff(proj):
     t_work = git_iso(out) if rc == 0 else None
     if not t_work:
         return Finding(NA, "GSD-handoff: рабочих коммитов нет")
-    candidates = [os.path.join(planning, "HANDOFF.json"),
-                  os.path.join(planning, "continue-here.md")]
-    candidates += glob.glob(os.path.join(planning, "phases", "*", ".continue-here.md"))
+    candidates = [p for pat in HANDOFF_PATTERNS for p in glob.glob(os.path.join(proj, pat))]
     t_ho, path = newest(candidates)
     if not t_ho:
         return Finding(BLOCKER, "GSD-handoff не создавался — состояние работы нигде не записано",

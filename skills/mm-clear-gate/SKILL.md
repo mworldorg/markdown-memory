@@ -34,7 +34,7 @@ python <repo>/scripts/clear-gate.py --mode end   # конец сессии
 
 | Проверка | mid | end |
 |---|---|---|
-| Свежесть **GSD-handoff** в репозитории проекта (`.planning/HANDOFF.json`, `.continue-here.md`) | блокер | блокер |
+| Свежесть **GSD-handoff** в репозитории проекта (`.planning/HANDOFF*.json`, `.continue-here*.md` — с GSD 1.24 имена по сессии и роли) | блокер | блокер |
 | Свежесть **vault-файлов** для Project Knowledge (`handoff.md`) | предупреждение³ | блокер³ |
 | Vault-репо: грязный или не запушен | блокер | блокер |
 | Дерево проекта незакоммичено | предупреждение¹ | блокер |
